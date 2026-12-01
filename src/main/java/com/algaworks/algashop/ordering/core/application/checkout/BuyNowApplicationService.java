@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
+import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.commons.Quantity;
 import com.algaworks.algashop.ordering.core.domain.model.commons.ZipCode;
@@ -20,10 +21,12 @@ import com.algaworks.algashop.ordering.core.ports.in.checkout.BuyNowInput;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingProduct;
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -41,9 +44,13 @@ public class BuyNowApplicationService implements ForBuyingProduct {
     private final ShippingInputDisassembler shippingInputDisassembler;
     private final BillingInputDisassembler billingInputDisassembler;
 
+    private final SecurityCheckApplicationService securityCheck;
+
     @Transactional
     public String buyNow(BuyNowInput input) {
         Objects.requireNonNull(input);
+
+        verifyCanOrderFor(input.getCustomerId());
 
         PaymentMethod paymentMethod = PaymentMethod.valueOf(input.getPaymentMethod());
         CustomerId customerId = new CustomerId(input.getCustomerId());
@@ -71,6 +78,11 @@ public class BuyNowApplicationService implements ForBuyingProduct {
         orders.add(order);
 
         return order.id().toString();
+    }
+
+    private void verifyCanOrderFor(UUID customerId) {
+        if (!securityCheck.isCustomer() && securityCheck.getAuthenticatedUserId().equals(customerId))
+            throw new AccessDeniedException("Cannot order for customer " + customerId);
     }
 
     private ShippingCostService.CalculationResult calculateShippingCost(ShippingInput shipping) {

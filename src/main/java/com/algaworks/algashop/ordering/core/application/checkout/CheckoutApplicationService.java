@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
+import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.commons.ZipCode;
 import com.algaworks.algashop.ordering.core.domain.model.customer.Customer;
@@ -18,9 +19,11 @@ import com.algaworks.algashop.ordering.core.ports.in.checkout.CheckoutInput;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingWithShoppingCart;
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +40,8 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
     private final BillingInputDisassembler billingInputDisassembler;
     private final ShippingInputDisassembler shippingInputDisassembler;
 
+    private final SecurityCheckApplicationService securityCheck;
+
 
     public String checkout(CheckoutInput input) {
         Objects.requireNonNull(input);
@@ -50,6 +55,8 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
 
         ShoppingCart shoppingCart = shoppingCarts.ofId(new ShoppingCartId(input.getShoppingCartId()))
                 .orElseThrow(ShoppingCartNotFoundException::new);
+
+        verifyCanOrderFor(shoppingCart.customerId().value());
 
         Customer customer = customers.ofId(shoppingCart.customerId()).orElseThrow(CustomerNotFoundException::new);
 
@@ -70,5 +77,10 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
         ZipCode destination = new ZipCode(input.getAddress().getZipCode());
 
         return shippingCostService.calculate(new ShippingCostService.CalculationRequest(origin, destination));
+    }
+
+    private void verifyCanOrderFor(UUID customerId) {
+        if (!securityCheck.isCustomer() && securityCheck.getAuthenticatedUserId().equals(customerId))
+            throw new AccessDeniedException("Cannot order for customer " + customerId);
     }
 }
