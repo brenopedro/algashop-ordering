@@ -14,6 +14,7 @@ import com.algaworks.algashop.ordering.core.ports.out.order.OrderDetailOutput;
 import com.algaworks.algashop.ordering.core.ports.out.order.ForObtainingOrders;
 import com.algaworks.algashop.ordering.core.ports.out.order.OrderSummaryOutput;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.order.ForObtainingOrdersJpaRepositoryImpl;
+import com.algaworks.algashop.ordering.utils.WithMockJwt;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -149,6 +150,7 @@ class OrderQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
+    @WithMockJwt(role = "", audiences = "machine-client-id", subject = "machine-client-id")
     void shouldOrderByStatus() {
         Customer customer1 = CustomerTestDataBuilder.existingCustomer().build();
         customers.add(customer1);

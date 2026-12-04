@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.out.web.product.
 
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestFactory;
@@ -23,11 +24,7 @@ public class ProductCatalogAPIConfig {
     @Bean
     public ProductCatalogAPIClient productCatalogAPIClient(RestClient.Builder builder,
                                               ProductCatalogIntegrationProperties properties,
-                                                           OAuth2AuthorizedClientManager manager) {
-
-        OAuth2ClientHttpRequestInterceptor interceptor = new OAuth2ClientHttpRequestInterceptor(manager);
-        interceptor.setClientRegistrationIdResolver(_ -> properties.getOauth2ClientRegistrationId());
-        interceptor.setPrincipalResolver(_ -> generatePrincipal(properties.getOauth2ClientRegistrationId()));
+                                                           @Qualifier("productCatalogAPIClientInterceptor") OAuth2ClientHttpRequestInterceptor interceptor) {
 
         RestClient restClient = builder.baseUrl(properties.getUrl())
                 .requestFactory(generateClientHttpRequestFactory())
@@ -36,6 +33,15 @@ public class ProductCatalogAPIConfig {
         RestClientAdapter adapter = RestClientAdapter.create(restClient);
         HttpServiceProxyFactory proxyFactory = HttpServiceProxyFactory.builderFor(adapter).build();
         return proxyFactory.createClient(ProductCatalogAPIClient.class);
+    }
+
+    @Bean("productCatalogAPIClientInterceptor")
+    public OAuth2ClientHttpRequestInterceptor productCatalogAPIClientInterceptor(OAuth2AuthorizedClientManager manager,
+                                                                 ProductCatalogIntegrationProperties properties) {
+        OAuth2ClientHttpRequestInterceptor interceptor = new OAuth2ClientHttpRequestInterceptor(manager);
+        interceptor.setClientRegistrationIdResolver(_ -> properties.getOauth2ClientRegistrationId());
+        interceptor.setPrincipalResolver(_ -> generatePrincipal(properties.getOauth2ClientRegistrationId()));
+        return interceptor;
     }
 
     private Authentication generatePrincipal(String principalName) {
