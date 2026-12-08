@@ -21,14 +21,14 @@ public class ForObtainingShoppingCartsJpaRepositoryImpl implements ForObtainingS
     @Override
     public ShoppingCartOutput findById(UUID shoppingCartId) {
         ShoppingCartPersistenceEntity entity = repository.findById(shoppingCartId)
-                .orElseThrow(ShoppingCartNotFoundException::new);
+                .orElseThrow(() -> new ShoppingCartNotFoundException(String.valueOf(shoppingCartId)));
         return mapper.convert(entity, ShoppingCartOutput.class);
     }
 
     @Override
     public ShoppingCartOutput findByCustomerId(UUID customerId) {
         ShoppingCartPersistenceEntity entity = repository
-                .findByCustomer_Id(customerId).orElseThrow(ShoppingCartNotFoundException::new);
+                .findByCustomer_Id(customerId).orElseThrow(() -> ShoppingCartNotFoundException.ofCustomer(customerId));
         return mapper.convert(entity, ShoppingCartOutput.class);
     }
 }

@@ -3,6 +3,7 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.customer;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerManagementApplicationService;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerSummaryOutputTestDataBuilder;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerEmailIsInUseException;
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerNotFoundException;
@@ -44,6 +45,9 @@ class CustomerControllerContractTest {
     @MockitoBean
     private ForQueryingShoppingCarts shoppingCartQueryService;
 
+    @MockitoBean
+    private SecurityChecks securityChecks;
+
     @BeforeEach
     void setup() {
         RestAssuredMockMvc.mockMvc(MockMvcBuilders.webAppContextSetup(context)
@@ -58,7 +62,7 @@ class CustomerControllerContractTest {
         CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
 
         UUID customerId = UUID.randomUUID();
-        when(customerManagementApplicationService.create(any(CustomerInput.class)))
+        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
                 .thenReturn(customerId);
         when(customerQueryService.findById(any(UUID.class)))
                 .thenReturn(customerOutput);
@@ -275,7 +279,7 @@ class CustomerControllerContractTest {
 
     @Test
     void createCustomerError409Contract() {
-        when(customerManagementApplicationService.create(any(CustomerInput.class)))
+        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
                 .thenThrow(CustomerEmailIsInUseException.class);
 
         String jsonInput = """
@@ -318,7 +322,7 @@ class CustomerControllerContractTest {
     @Test
     void createCustomerError422Contract() {
 
-        when(customerManagementApplicationService.create(any(CustomerInput.class)))
+        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
                 .thenThrow(DomainException.class);
 
         String jsonInput = """
@@ -361,7 +365,7 @@ class CustomerControllerContractTest {
     @Test
     void createCustomerError500Contract() {
 
-        when(customerManagementApplicationService.create(any(CustomerInput.class)))
+        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
                 .thenThrow(RuntimeException.class);
 
         String jsonInput = """

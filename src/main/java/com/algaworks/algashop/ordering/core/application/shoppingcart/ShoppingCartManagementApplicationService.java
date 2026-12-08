@@ -56,7 +56,7 @@ public class ShoppingCartManagementApplicationService implements ForManagingShop
         Objects.requireNonNull(rawShoppingCartItemId);
 
         ShoppingCart shoppingCart = shoppingCarts.ofId(new ShoppingCartId(rawShoppingCartId))
-                .orElseThrow(ShoppingCartNotFoundException::new);
+                .orElseThrow(() -> new ShoppingCartNotFoundException(String.valueOf(rawShoppingCartId)));
 
         shoppingCart.removeItem(new ShoppingCartItemId(rawShoppingCartItemId));
         shoppingCarts.add(shoppingCart);
@@ -67,7 +67,7 @@ public class ShoppingCartManagementApplicationService implements ForManagingShop
         Objects.requireNonNull(rawShoppingCartId);
 
         ShoppingCart shoppingCart = shoppingCarts.ofId(new ShoppingCartId(rawShoppingCartId))
-                .orElseThrow(ShoppingCartNotFoundException::new);
+                .orElseThrow(() -> new ShoppingCartNotFoundException(String.valueOf(rawShoppingCartId)));
 
         shoppingCart.empty();
         shoppingCarts.add(shoppingCart);
@@ -78,7 +78,7 @@ public class ShoppingCartManagementApplicationService implements ForManagingShop
         Objects.requireNonNull(rawShoppingCartId);
 
         ShoppingCart shoppingCart = shoppingCarts.ofId(new ShoppingCartId(rawShoppingCartId))
-                .orElseThrow(ShoppingCartNotFoundException::new);
+                .orElseThrow(() -> new ShoppingCartNotFoundException(String.valueOf(rawShoppingCartId)));
 
         shoppingCarts.remove(shoppingCart);
     }
