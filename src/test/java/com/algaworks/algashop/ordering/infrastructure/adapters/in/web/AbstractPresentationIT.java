@@ -1,6 +1,7 @@
 package com.algaworks.algashop.ordering.infrastructure.adapters.in.web;
 
 import com.algaworks.algashop.ordering.utils.MockJwtDecoderConfig;
+import com.algaworks.algashop.ordering.utils.MockJwtFactory;
 import com.algaworks.algashop.ordering.utils.TestContainerPostgreSQLConfig;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import io.restassured.RestAssured;
@@ -13,7 +14,6 @@ import org.springframework.security.oauth2.client.web.client.OAuth2ClientHttpReq
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.jdbc.Sql;
 
-import static com.algaworks.algashop.ordering.utils.MockJwtFactory.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static io.restassured.config.JsonConfig.jsonConfig;
 
@@ -21,7 +21,7 @@ import static io.restassured.config.JsonConfig.jsonConfig;
 @Sql(scripts = "classpath:db/testdata/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
 @Import({TestContainerPostgreSQLConfig.class, MockJwtDecoderConfig.class})
-public class AbstractPresentationIT {
+public abstract class AbstractPresentationIT {
 
     @LocalServerPort
     protected int port;
@@ -35,27 +35,34 @@ public class AbstractPresentationIT {
     protected void beforeEach() {
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
         RestAssured.port = port;
-
         RestAssured.config().jsonConfig(jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL));
-    }
-
-    protected RequestSpecification givenAuthenticated() {
-        return givenAuthenticated(DEFAULT_TOKEN_VALUE);
-    }
-
-    protected RequestSpecification givenAuthenticatedWithExpiredToken() {
-        return givenAuthenticated(EXPIRED_TOKEN_VALUE);
-    }
-
-    protected RequestSpecification givenAuthenticatedWithNoScopeToken() {
-        return givenAuthenticated(NO_SCOPE_TOKEN_VALUE);
     }
 
     protected RequestSpecification givenAuthenticated(String tokenValue) {
         return RestAssured.given()
-                .header("Authorization", "Bearer " + tokenValue);
+                .header("Authorization",
+                        "Bearer " + tokenValue);
     }
 
+    protected RequestSpecification givenAuthenticated() {
+        return givenAuthenticated(MockJwtFactory.DEFAULT_TOKEN_VALUE);
+    }
+
+    protected RequestSpecification givenAuthenticatedAdmin() {
+        return givenAuthenticated(MockJwtFactory.ADMIN_TOKEN_VALUE);
+    }
+
+    protected RequestSpecification givenWithExpiredToken() {
+        return givenAuthenticated(MockJwtFactory.EXPIRED_TOKEN_VALUE);
+    }
+
+    protected RequestSpecification givenAuthenticatedWithNoScopeToken() {
+        return givenAuthenticated(MockJwtFactory.NO_SCOPE_TOKEN_VALUE);
+    }
+
+    protected RequestSpecification givenAuthenticatedUnknownCustomer() {
+        return givenAuthenticated(MockJwtFactory.UNKNOWN_CUSTOMER_TOKEN_VALUE);
+    }
 
     protected static void initWireMock() {
         wireMockRapidex = new WireMockServer(options()

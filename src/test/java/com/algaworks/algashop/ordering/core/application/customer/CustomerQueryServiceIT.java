@@ -26,7 +26,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     private Customers customers;
 
     @Test
-    public void shouldFindById() {
+    void shouldFindById() {
         Customer customer = CustomerTestDataBuilder.existingCustomer().build();
         customers.add(customer);
 
@@ -45,7 +45,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldFilterByPage() {
+    void shouldFilterByPage() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Ana", "Silva")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Bruno", "Costa")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Carla", "Souza")).build());
@@ -61,7 +61,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldFilterByFirstName() {
+    void shouldFilterByFirstName() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Alice", "Smith")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Bob", "Johnson")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Alice", "Williams")).build());
@@ -78,7 +78,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldFilterByEmail() {
+    void shouldFilterByEmail() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).email(new Email("user1@test.com")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).email(new Email("test2@algashop.com")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).email(new Email("user3@test.com")).build());
@@ -95,7 +95,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldFilterByMultipleParams() {
+    void shouldFilterByMultipleParams() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("John", "Doe")).email(new Email("johndoe@email.com")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Jane", "Doe")).email(new Email("janedoe@email.com")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("John", "Smith")).email(new Email("johnsmith@email.com")).build());
@@ -112,7 +112,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldOrderByFirstNameAsc() {
+    void shouldOrderByFirstNameAsc() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Zoe", "Doe")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Charlie", "Smith")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Alice", "Williams")).build());
@@ -127,7 +127,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldOrderByFirstNameDesc() {
+    void shouldOrderByFirstNameDesc() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Zoe", "Doe")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Charlie", "Smith")).build());
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Alice", "Williams")).build());
@@ -142,7 +142,7 @@ class CustomerQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void givenNonMatchingFilter_shouldReturnEmptyPage() {
+    void givenNonMatchingFilter_shouldReturnEmptyPage() {
         customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("John", "Doe")).build());
 
         CustomerFilter filter = new CustomerFilter();

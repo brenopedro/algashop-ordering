@@ -44,7 +44,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
 
 
     @Test
-    public void shouldRegister() {
+    void shouldRegister() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
 
         UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), input);
@@ -80,7 +80,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldUpdate() {
+    void shouldUpdate() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         CustomerUpdateInput updateInput = CustomerUpdateInputTestDataBuilder.aCustomerUpdate().build();
 
@@ -110,7 +110,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldArchiveCustomer() {
+    void shouldArchiveCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), input);
         assertThat(customerId).isNotNull();
@@ -147,7 +147,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldThrowCustomerNotFoundExceptionWhenArchivingNonExistingCustomer() {
+    void shouldThrowCustomerNotFoundExceptionWhenArchivingNonExistingCustomer() {
         UUID nonExistingId = UUID.randomUUID();
 
         assertThatExceptionOfType(CustomerNotFoundException.class)
@@ -155,7 +155,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldThrowCustomerArchivedExceptionWhenArchivingAlreadyArchivedCustomer() {
+    void shouldThrowCustomerArchivedExceptionWhenArchivingAlreadyArchivedCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
         UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), input);
         assertThat(customerId).isNotNull();

@@ -13,8 +13,10 @@ import com.algaworks.algashop.ordering.core.domain.model.product.ProductTestData
 import com.algaworks.algashop.ordering.core.domain.model.shoppingcart.*;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.CheckoutInput;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.listener.order.OrderEventListener;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -22,13 +24,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class CheckoutApplicationServiceIT extends AbstractApplicationIT {
 
@@ -54,11 +49,11 @@ class CheckoutApplicationServiceIT extends AbstractApplicationIT {
     private ShippingCostService shippingCostService;
 
     @MockitoSpyBean
-    OrderEventListener orderEventListener;
+    private OrderEventListener orderEventListener;
 
     @BeforeEach
     void setup() {
-        when(shippingCostService.calculate(any(ShippingCostService.CalculationRequest.class)))
+        Mockito.when(shippingCostService.calculate(Mockito.any(ShippingCostService.CalculationRequest.class)))
                 .thenReturn(new ShippingCostService.CalculationResult(
                         new Money("10.00"),
                         LocalDate.now().plusDays(3)
@@ -77,34 +72,32 @@ class CheckoutApplicationServiceIT extends AbstractApplicationIT {
         shoppingCart.addItem(product, new Quantity(1));
         shoppingCarts.add(shoppingCart);
 
-        CheckoutInput input = CheckoutInputTestDataBuilder.aCheckoutInput()
-                .shoppingCartId(shoppingCart.id().value())
-                .build();
+        CheckoutInput input = CheckoutInputTestDataBuilder.aCheckoutInput().build();
 
 
         String orderId = service.checkout(input);
 
-        assertThat(orderId).isNotBlank();
-        assertThat(orders.exists(new OrderId(orderId))).isTrue();
+        Assertions.assertThat(orderId).isNotBlank();
+        Assertions.assertThat(orders.exists(new OrderId(orderId))).isTrue();
 
         Optional<Order> createdOrder = orders.ofId(new OrderId(orderId));
-        assertThat(createdOrder).isPresent();
-        assertThat(createdOrder.get().status()).isEqualTo(OrderStatus.PLACED);
-        assertThat(createdOrder.get().totalAmount().value()).isGreaterThan(BigDecimal.ZERO);
+        Assertions.assertThat(createdOrder).isPresent();
+        Assertions.assertThat(createdOrder.get().status()).isEqualTo(OrderStatus.PLACED);
+        Assertions.assertThat(createdOrder.get().totalAmount().value()).isGreaterThan(BigDecimal.ZERO);
 
         Optional<ShoppingCart> updatedCart = shoppingCarts.ofId(shoppingCart.id());
-        assertThat(updatedCart).isPresent();
-        assertThat(updatedCart.get().isEmpty()).isTrue();
-        verify(orderEventListener).listen(any(OrderPlacedEvent.class));
+        Assertions.assertThat(updatedCart).isPresent();
+        Assertions.assertThat(updatedCart.get().isEmpty()).isTrue();
+
+        Mockito.verify(orderEventListener).listen(Mockito.any(OrderPlacedEvent.class));
     }
 
     @Test
     void shouldThrowShoppingCartNotFoundExceptionWhenCheckoutWithNonExistingShoppingCart() {
         CheckoutInput input = CheckoutInputTestDataBuilder.aCheckoutInput()
-                .shoppingCartId(UUID.randomUUID())
                 .build();
 
-        assertThatExceptionOfType(ShoppingCartNotFoundException.class)
+        Assertions.assertThatExceptionOfType(ShoppingCartNotFoundException.class)
                 .isThrownBy(() -> service.checkout(input));
     }
 
@@ -114,10 +107,9 @@ class CheckoutApplicationServiceIT extends AbstractApplicationIT {
         shoppingCarts.add(shoppingCart);
 
         CheckoutInput input = CheckoutInputTestDataBuilder.aCheckoutInput()
-                .shoppingCartId(shoppingCart.id().value())
                 .build();
 
-        assertThatExceptionOfType(ShoppingCartCantProceedToCheckoutException.class)
+        Assertions.assertThatExceptionOfType(ShoppingCartCantProceedToCheckoutException.class)
                 .isThrownBy(() -> service.checkout(input));
     }
 
@@ -132,10 +124,9 @@ class CheckoutApplicationServiceIT extends AbstractApplicationIT {
         shoppingCarts.add(shoppingCart);
 
         CheckoutInput input = CheckoutInputTestDataBuilder.aCheckoutInput()
-                .shoppingCartId(shoppingCart.id().value())
                 .build();
 
-        assertThatExceptionOfType(ShoppingCartCantProceedToCheckoutException.class)
+        Assertions.assertThatExceptionOfType(ShoppingCartCantProceedToCheckoutException.class)
                 .isThrownBy(() -> service.checkout(input));
     }
 }

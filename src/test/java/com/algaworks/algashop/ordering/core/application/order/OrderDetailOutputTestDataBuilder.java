@@ -1,9 +1,9 @@
 package com.algaworks.algashop.ordering.core.application.order;
 
-import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerId;
 import com.algaworks.algashop.ordering.core.domain.model.order.OrderId;
 import com.algaworks.algashop.ordering.core.domain.model.order.OrderItemId;
+import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
 import com.algaworks.algashop.ordering.core.ports.in.order.BillingData;
 import com.algaworks.algashop.ordering.core.ports.in.order.RecipientData;
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingData;
@@ -36,7 +36,7 @@ public class OrderDetailOutputTestDataBuilder {
                         .phone("1191234564")
                         .build())
                 .totalItems(2)
-                .totalAmount(new BigDecimal("39.98"))
+                .totalAmount(new BigDecimal("41.98"))
                 .placedAt(OffsetDateTime.now())
                 .paidAt(null)
                 .canceledAt(null)

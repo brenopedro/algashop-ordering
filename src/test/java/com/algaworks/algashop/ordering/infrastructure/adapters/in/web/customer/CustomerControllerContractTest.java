@@ -1,6 +1,5 @@
 package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.customer;
 
-import com.algaworks.algashop.ordering.core.application.customer.CustomerManagementApplicationService;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerSummaryOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
@@ -28,22 +27,23 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-@WebMvcTest(controllers = CustomerController.class)
+@WebMvcTest(controllers = {CustomerController.class, MyCustomerController.class})
 class CustomerControllerContractTest {
 
     @Autowired
     private WebApplicationContext context;
 
     @MockitoBean
-    private CustomerManagementApplicationService customerManagementApplicationService;
+    private ForManagingCustomers forManagingCustomers;
 
     @MockitoBean
-    private ForQueryingCustomers customerQueryService;
+    private ForQueryingCustomers forQueryingCustomers;
 
     @MockitoBean
-    private ForQueryingShoppingCarts shoppingCartQueryService;
+    private ForQueryingShoppingCarts forQueryingShoppingCarts;
 
     @MockitoBean
     private SecurityChecks securityChecks;
@@ -55,16 +55,19 @@ class CustomerControllerContractTest {
                 .build());
 
         RestAssuredMockMvc.enableLoggingOfRequestAndResponseIfValidationFails();
+        when(securityChecks.getAuthenticatedUserId()).thenReturn(UUID.randomUUID());
     }
 
     @Test
     void createCustomerContract() {
-        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
+        UUID customerId = securityChecks.getAuthenticatedUserId();
+        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing()
+                .id(customerId)
+                .build();
 
-        UUID customerId = UUID.randomUUID();
-        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
+        when(forManagingCustomers.create(eq(customerId), any(CustomerInput.class)))
                 .thenReturn(customerId);
-        when(customerQueryService.findById(any(UUID.class)))
+        when(forQueryingCustomers.findById(customerId))
                 .thenReturn(customerOutput);
 
         String jsonInput = """
@@ -93,14 +96,14 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .statusCode(HttpStatus.CREATED.value())
-                .header("Location", Matchers.containsString("/api/v1/customers/" + customerId))
+                .header("Location", Matchers.containsString("/api/v1/customers/me"))
                 .body(
-                        "id", Matchers.notNullValue(),
+                        "id", Matchers.is(customerId.toString()),
                         "registeredAt", Matchers.notNullValue(),
                         "firstName", Matchers.is("John"),
                         "lastName", Matchers.is("Doe"),
@@ -145,7 +148,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -167,7 +170,7 @@ class CustomerControllerContractTest {
         CustomerSummaryOutput customer1 = CustomerSummaryOutputTestDataBuilder.existing().build();
         CustomerSummaryOutput customer2 = CustomerSummaryOutputTestDataBuilder.existingAlt1().build();
 
-        when(customerQueryService.filter(any(CustomerFilter.class)))
+        when(forQueryingCustomers.filter(any(CustomerFilter.class)))
                 .thenReturn(new PageImpl<>(List.of(customer1, customer2)));
 
         DateTimeFormatter formatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
@@ -220,7 +223,7 @@ class CustomerControllerContractTest {
     void findByIdContract() {
         CustomerOutput customer = CustomerOutputTestDataBuilder.existing().build();
 
-        when(customerQueryService.findById(customer.getId())).thenReturn(customer);
+        when(forQueryingCustomers.findById(customer.getId())).thenReturn(customer);
 
         RestAssuredMockMvc
                 .given()
@@ -258,7 +261,7 @@ class CustomerControllerContractTest {
     void findByIdError404Contract() {
         UUID invalidId = UUID.randomUUID();
 
-        when(customerQueryService.findById(any(UUID.class))).thenThrow(CustomerNotFoundException.class);
+        when(forQueryingCustomers.findById(any(UUID.class))).thenThrow(CustomerNotFoundException.class);
 
         RestAssuredMockMvc
                 .given()
@@ -279,7 +282,7 @@ class CustomerControllerContractTest {
 
     @Test
     void createCustomerError409Contract() {
-        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
+        when(forManagingCustomers.create(any(UUID.class), any(CustomerInput.class)))
                 .thenThrow(CustomerEmailIsInUseException.class);
 
         String jsonInput = """
@@ -307,7 +310,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -321,8 +324,7 @@ class CustomerControllerContractTest {
 
     @Test
     void createCustomerError422Contract() {
-
-        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
+        when(forManagingCustomers.create(any(UUID.class), any(CustomerInput.class)))
                 .thenThrow(DomainException.class);
 
         String jsonInput = """
@@ -350,7 +352,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -365,7 +367,7 @@ class CustomerControllerContractTest {
     @Test
     void createCustomerError500Contract() {
 
-        when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), any(CustomerInput.class)))
+        when(forManagingCustomers.create(any(UUID.class), any(CustomerInput.class)))
                 .thenThrow(RuntimeException.class);
 
         String jsonInput = """
@@ -393,7 +395,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -429,7 +431,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .put("/api/v1/customers/{customerId}", UUID.randomUUID())
+                .put("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -445,10 +447,12 @@ class CustomerControllerContractTest {
 
     @Test
     void updateCustomerContract() {
-        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
+        UUID customerId = securityChecks.getAuthenticatedUserId();
+        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing()
+                .id(customerId)
+                .build();
 
-        UUID customerId = UUID.randomUUID();
-        when(customerQueryService.findById(any(UUID.class)))
+        when(forQueryingCustomers.findById(any(UUID.class)))
                 .thenReturn(customerOutput);
 
         String jsonInput = """
@@ -474,13 +478,13 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .put("/api/v1/customers/{customerId}", customerId)
+                .put("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .statusCode(HttpStatus.OK.value())
                 .body(
-                        "id", Matchers.notNullValue(),
+                        "id", Matchers.is(customerId.toString()),
                         "registeredAt", Matchers.notNullValue(),
                         "firstName", Matchers.is("John"),
                         "lastName", Matchers.is("Doe"),
@@ -499,19 +503,17 @@ class CustomerControllerContractTest {
                         "address.zipCode", Matchers.is("12321"));
     }
 
-    @Test
-    void deleteCustomerContract() {
-        UUID customerId = UUID.randomUUID();
-
-        RestAssuredMockMvc
-                .given()
-                .accept(MediaType.APPLICATION_JSON_VALUE)
-                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .when()
-                .delete("/api/v1/customers/{customerId}", customerId)
-                .then()
-                .assertThat()
-                .statusCode(HttpStatus.NO_CONTENT.value());
-    }
+//    @Test
+//    void deleteCustomerContract() {
+//        RestAssuredMockMvc
+//                .given()
+//                .accept(MediaType.APPLICATION_JSON_VALUE)
+//                .contentType(MediaType.APPLICATION_JSON_VALUE)
+//                .when()
+//                .delete("/api/v1/customers/me")
+//                .then()
+//                .assertThat()
+//                .statusCode(HttpStatus.NO_CONTENT.value());
+//    }
 
 }

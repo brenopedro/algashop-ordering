@@ -6,7 +6,7 @@ Contract.make {
     request {
         method GET()
         headers {
-            accept "application/json"
+            accept 'application/json'
         }
         url("/api/v1/orders/01226N0640J7Q")
     }
@@ -23,7 +23,7 @@ Contract.make {
                         phone    : "1191234564"
                 ],
                 totalItems   : 2,
-                totalAmount  : 39.98,
+                totalAmount  : 41.98,
                 placedAt     : anyIso8601WithOffset(),
                 canceledAt   : null,
                 paidAt       : null,

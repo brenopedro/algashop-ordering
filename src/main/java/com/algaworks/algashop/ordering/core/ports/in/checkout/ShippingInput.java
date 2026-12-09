@@ -1,6 +1,7 @@
-package com.algaworks.algashop.ordering.core.ports.in.order;
+package com.algaworks.algashop.ordering.core.ports.in.checkout;
 
 import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
+import com.algaworks.algashop.ordering.core.ports.in.order.RecipientData;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -9,16 +10,15 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@Builder
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class ShippingInput {
-
-    @NotNull
     @Valid
+    @NotNull
     private RecipientData recipient;
 
-    @NotNull
     @Valid
+    @NotNull
     private AddressData address;
 }

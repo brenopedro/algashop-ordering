@@ -24,7 +24,7 @@ class ShoppingCartQueryServiceIT extends AbstractApplicationIT {
     private Customers customers;
 
     @Test
-    public void shouldFindById() {
+    void shouldFindById() {
         Customer customer = CustomerTestDataBuilder.existingCustomer().build();
         customers.add(customer);
         ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
@@ -38,7 +38,7 @@ class ShoppingCartQueryServiceIT extends AbstractApplicationIT {
     }
 
     @Test
-    public void shouldFindByCustomerId() {
+    void shouldFindByCustomerId() {
         Customer customer = CustomerTestDataBuilder.existingCustomer().build();
         customers.add(customer);
         ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());

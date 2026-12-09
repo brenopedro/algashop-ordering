@@ -1,10 +1,11 @@
 package com.algaworks.algashop.ordering.core.application.checkout;
 
+import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerTestDataBuilder;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.CheckoutInput;
+import com.algaworks.algashop.ordering.core.ports.in.checkout.ShippingInput;
 import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
 import com.algaworks.algashop.ordering.core.ports.in.order.BillingData;
 import com.algaworks.algashop.ordering.core.ports.in.order.RecipientData;
-import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
 
 import java.util.UUID;
 
@@ -12,7 +13,7 @@ public class CheckoutInputTestDataBuilder {
 
     public static CheckoutInput.CheckoutInputBuilder aCheckoutInput() {
         return CheckoutInput.builder()
-                .shoppingCartId(UUID.randomUUID())
+                .customerId(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value())
                 .paymentMethod("CREDIT_CARD")
                 .creditCardId(UUID.randomUUID())
                 .shipping(ShippingInput.builder()

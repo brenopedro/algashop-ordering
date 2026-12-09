@@ -5,13 +5,12 @@ import org.springframework.cloud.contract.spec.Contract
 Contract.make {
     request {
         method POST()
-        urlPath("/api/v1/orders")
+        url "/api/v1/customers/me/orders"
         headers {
-            contentType "application/vnd.order-with-product.v1+json"
+            contentType("application/vnd.order-with-product.v1+json")
         }
         body([
                 productId    : value(test(anyUuid()), stub(anyUuid())),
-                customerId   : value(test(anyUuid()), stub(anyUuid())),
                 quantity     : value(test(1), stub(anyPositiveInt())),
                 paymentMethod: "GATEWAY_BALANCE",
                 shipping     : [
@@ -49,7 +48,6 @@ Contract.make {
                 ]
         ])
     }
-
     response {
         status 201
         headers {
@@ -66,7 +64,7 @@ Contract.make {
                         phone    : "1191234564"
                 ],
                 totalItems   : 2,
-                totalAmount  : 39.98,
+                totalAmount  : 41.98,
                 placedAt     : anyIso8601WithOffset(),
                 status       : "PLACED",
                 paymentMethod: "GATEWAY_BALANCE",
