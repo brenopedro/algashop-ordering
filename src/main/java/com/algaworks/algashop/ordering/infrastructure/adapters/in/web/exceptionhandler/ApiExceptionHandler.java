@@ -1,4 +1,4 @@
-package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.excpetionhandler;
+package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.exceptionhandler;
 
 import java.net.URI;
 import java.util.Map;

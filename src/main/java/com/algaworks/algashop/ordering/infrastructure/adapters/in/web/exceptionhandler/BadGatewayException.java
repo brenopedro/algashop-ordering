@@ -1,4 +1,4 @@
-package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.excpetionhandler;
+package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.exceptionhandler;
 
 public class BadGatewayException extends RuntimeException {
     public BadGatewayException() {

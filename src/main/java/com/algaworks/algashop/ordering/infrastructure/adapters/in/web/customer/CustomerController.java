@@ -37,7 +37,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{customerId}/shopping-cart")
-    @SecurityAnnotations.CanReadCustomers
+    @SecurityAnnotations.CanReadShoppingCarts
     public ShoppingCartOutput findShoppingCartByCustomerId(@PathVariable UUID customerId) {
         return forQueryingShoppingCarts.findByCustomerId(customerId);
     }

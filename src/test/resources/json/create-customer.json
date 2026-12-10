@@ -1,7 +1,7 @@
 {
   "firstName": "John",
   "lastName": "Doe",
-  "email": "johndoe@email.com",
+  "email": "john.doe@email.com",
   "document": "12345",
   "phone": "1191234564",
   "birthDate": "1991-07-05",
