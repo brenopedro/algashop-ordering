@@ -8,17 +8,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 
+@TestPropertySource(properties = {
+        "algashop.integrations.product-catalog.url=http://localhost:9999"
+})
 class OrderControllerWithoutProductCatalogIT extends AbstractPresentationIT {
-
-    @BeforeAll
-    static void beforeAll() {
-        AbstractPresentationIT.initWireMock();
-    }
 
     @BeforeEach
     void setup() {
         super.beforeEach();
+    }
+
+    @BeforeAll
+    static void setupBeforeAll() {
+        AbstractPresentationIT.initWireMock();
     }
 
     @AfterAll
@@ -29,8 +33,6 @@ class OrderControllerWithoutProductCatalogIT extends AbstractPresentationIT {
     @Test
     void shouldNotCreateOrderUsingProductWhenProductAPIIsUnavailable() {
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product.json");
-
-        wireMockProductCatalog.stop();
 
         givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
@@ -44,4 +46,5 @@ class OrderControllerWithoutProductCatalogIT extends AbstractPresentationIT {
                 .statusCode(HttpStatus.GATEWAY_TIMEOUT.value());
 
     }
+
 }

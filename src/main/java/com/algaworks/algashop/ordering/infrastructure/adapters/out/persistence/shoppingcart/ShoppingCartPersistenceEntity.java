@@ -21,11 +21,13 @@ import java.util.UUID;
 @Getter
 @Setter
 @ToString(of = "id")
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Table(name = "\"shopping_cart\"")
 @NoArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class ShoppingCartPersistenceEntity extends AbstractAggregateRoot<ShoppingCartPersistenceEntity> {
+public class ShoppingCartPersistenceEntity
+        extends AbstractAggregateRoot<ShoppingCartPersistenceEntity> {
+
     @Id
     @EqualsAndHashCode.Include
     private UUID id;
@@ -103,7 +105,7 @@ public class ShoppingCartPersistenceEntity extends AbstractAggregateRoot<Shoppin
         return super.domainEvents();
     }
 
-    public void addEvent(Collection<Object> events) {
+    public void addEvents(Collection<Object> events) {
         if (events != null) {
             for (Object event : events) {
                 this.registerEvent(event);
